@@ -127,5 +127,15 @@ resource "azurerm_monitor_alert_processing_rule_suppression" "monitor_alert_proc
       time_zone = schedule.value.time_zone
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

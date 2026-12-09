@@ -59,6 +59,11 @@ Optional:
                 - end_time (optional)
                 - start_time (optional)
         - time_zone (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -135,6 +140,133 @@ EOT
       }))
       time_zone = optional(string)
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        can(regex("^([a-zA-Z\\d])[a-zA-Z\\d-_]*$", v.name))
+      )
+    ])
+    error_message = "should begin with a letter or number, contain only letters, numbers, underscores and hyphens"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        length(v.resource_group_name) <= 90
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) > 90]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        !endswith(v.resource_group_name, ".")
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must not end with \".\"]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        length(v.resource_group_name) != 0
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.effective_from == null || (can(regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$", v.schedule.effective_from))))
+      )
+    ])
+    error_message = "expected date time format is 'yyyy'-'MM'-'dd'T'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.effective_until == null || (can(regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}$", v.schedule.effective_until))))
+      )
+    ])
+    error_message = "expected date time format is 'yyyy'-'MM'-'dd'T'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.recurrence == null || (v.schedule.recurrence.daily == null || alltrue([for item in v.schedule.recurrence.daily : (can(regex("^\\d{2}:\\d{2}:\\d{2}$", item.start_time)))])))
+      )
+    ])
+    error_message = "expected date time format is: 'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.recurrence == null || (v.schedule.recurrence.daily == null || alltrue([for item in v.schedule.recurrence.daily : (can(regex("^\\d{2}:\\d{2}:\\d{2}$", item.end_time)))])))
+      )
+    ])
+    error_message = "expected date time format is: 'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.recurrence == null || (v.schedule.recurrence.weekly == null || alltrue([for item in v.schedule.recurrence.weekly : (item.start_time == null || (can(regex("^\\d{2}:\\d{2}:\\d{2}$", item.start_time))))])))
+      )
+    ])
+    error_message = "expected date time format is: 'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.recurrence == null || (v.schedule.recurrence.weekly == null || alltrue([for item in v.schedule.recurrence.weekly : (item.end_time == null || (can(regex("^\\d{2}:\\d{2}:\\d{2}$", item.end_time))))])))
+      )
+    ])
+    error_message = "expected date time format is: 'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.recurrence == null || (v.schedule.recurrence.monthly == null || alltrue([for item in v.schedule.recurrence.monthly : (item.start_time == null || (can(regex("^\\d{2}:\\d{2}:\\d{2}$", item.start_time))))])))
+      )
+    ])
+    error_message = "expected date time format is: 'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.recurrence == null || (v.schedule.recurrence.monthly == null || alltrue([for item in v.schedule.recurrence.monthly : (item.end_time == null || (can(regex("^\\d{2}:\\d{2}:\\d{2}$", item.end_time))))])))
+      )
+    ])
+    error_message = "expected date time format is: 'HH':'mm':'ss'."
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.schedule == null || (v.schedule.recurrence == null || (v.schedule.recurrence.monthly == null || alltrue([for item in v.schedule.recurrence.monthly : (alltrue([for x in item.days_of_month : x >= 1 && x <= 31]))])))
+      )
+    ])
+    error_message = "must be between 1 and 31"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.monitor_alert_processing_rule_suppressions : (
+        v.tags == null || (length(v.tags) <= 50)
+      )
+    ])
+    error_message = "[from tags.Validate: invalid when len(value) > 50]"
+  }
+  # Note: 29 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
